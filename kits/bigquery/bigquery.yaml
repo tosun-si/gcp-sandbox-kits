@@ -1,0 +1,24 @@
+# syntax=docker/sandbox-kit:3.0.0-m.14@sha256:fcd2684c83ae7b17dd4b757d8ff1ab207908453cd457e013c21cc574fd6e20cd
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+#
+# The BigQuery CLI (bq, with gcloud) for a sandbox. It carries no credential: compose it with gcp-auth, which
+# injects a service account token on bigquery.googleapis.com and points gcloud and bq at it.
+schemaVersion: "3"
+displayName: BigQuery CLI
+author: Mazlum Tosun
+description: >-
+  bq and gcloud from the Google Cloud CLI, pinned, with the BigQuery network policy. No credential: compose with the
+  gcp-auth kit.
+sourceUrl: https://github.com/tosun-si/gcp-sandbox-kits
+licenses: ["Apache-2.0"]
+version: 0.1.0
+kind: mixin
+
+provides: ["bigquery-cli@596.0.2"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - bigquery.googleapis.com:443

@@ -11,7 +11,7 @@ A coding agent running on a laptop uses the developer's Application Default Cred
 
 It does not install the Google Cloud CLIs as its main value (community kits already do): its value is the authentication and the least-privilege access.
 
-**Status: pre-MVP.** The `gsk` token helper works; the kits are not published yet. The plan is in
+**Status: pre-MVP.** The `gsk` token helper and the kits work locally; the kits are not published yet. The plan is in
 [docs/brief.md](docs/brief.md) and the spike results in [docs/spike.md](docs/spike.md).
 
 ## Getting started
@@ -52,6 +52,18 @@ gsk bind dev
 
 `gsk token dev [--target storage]` prints a token, to check a profile.
 
+Run an agent with the kits, from this repository until they are published. `sbx` asks once to approve the `gcp`
+and `gcp-storage` credentials of the `gcp-auth` kit:
+
+```bash
+sbx run claude --kit ./kits/gcp-auth --kit ./kits/bigquery --kit-arg project=my-project .
+```
+
+| Kit | Gives the sandbox |
+|-----|-------------------|
+| [`gcp-auth`](kits/gcp-auth/gcp-auth.yaml) | The `gcp` and `gcp-storage` credentials, injected on `bigquery.googleapis.com` and `storage.googleapis.com`; a sentinel token file for gcloud and bq; a local metadata server for the client libraries. Argument: `project` |
+| [`bigquery`](kits/bigquery/bigquery.yaml) | `bq` and `gcloud` (Google Cloud CLI 596.0.2), defaulting to the `gcp-auth` project |
+
 ### Configuration
 
 | Variable | Required | Default | Description |
@@ -71,6 +83,16 @@ uv run pytest
 
 ```bash
 uv run ruff check . && uv run ruff format --check . && uv run mypy
+```
+
+Build the kits for amd64 and arm64 (the kit frontend needs a `docker-container` builder):
+
+```bash
+docker buildx create --name kit-builder --driver docker-container --bootstrap
+```
+
+```bash
+docker buildx bake --builder kit-builder -f docker-bake.hcl --set '*.output=type=cacheonly'
 ```
 
 ## License
