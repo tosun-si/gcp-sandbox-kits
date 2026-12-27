@@ -68,7 +68,8 @@ def test_given_invalid_name_or_service_account_when_new_profile_then_error(name:
         # --- Case 1: a prefix gives a startsWith condition on the objects ---
         (
             GcsBoundary("b", "allowed/", "roles/storage.objectViewer"),
-            "resource.name.startsWith('projects/_/buckets/b/objects/allowed/')",
+            "resource.name.startsWith('projects/_/buckets/b/objects/allowed/') || "
+            "api.getAttribute('storage.googleapis.com/objectListPrefix', '').startsWith('allowed/')",
         ),
         # --- Case 2: the whole bucket needs no condition ---
         (GcsBoundary("b", "", "roles/storage.objectViewer"), None),

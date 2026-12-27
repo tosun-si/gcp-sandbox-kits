@@ -108,3 +108,7 @@ capabilities:
         $CLOUDSDK_AUTH_ACCESS_TOKEN_FILE and from the local metadata server is a sentinel: the sandbox proxy swaps it
         for a real token on bigquery.googleapis.com and storage.googleapis.com. Do not run `gcloud auth login` or
         create keys: a permission error means the service account lacks the role, not that you must authenticate.
+
+        Cloud Storage access may be limited to some prefixes. To list one, add a wildcard
+        (`gcloud storage ls 'gs://<bucket>/<prefix>/*'`): without it, gcloud also lists the prefix without its
+        trailing slash, which the limit refuses.
