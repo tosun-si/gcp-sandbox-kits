@@ -1,0 +1,110 @@
+# syntax=docker/sandbox-kit:3.0.0-m.14@sha256:fcd2684c83ae7b17dd4b757d8ff1ab207908453cd457e013c21cc574fd6e20cd
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+#
+# Google Cloud access for a sandbox, without a real token inside it.
+# The host mints the tokens of a dedicated service account (`gsk bind <profile>` stores the commands sbx runs and
+# refreshes); the sbx proxy swaps the sentinel for them on the Google APIs below. Inside the sandbox, every client
+# sees the sentinel only: gcloud and bq through a token file, the Python/Java/Go client libraries through a local
+# fake metadata server.
+schemaVersion: "3"
+displayName: Google Cloud auth
+author: Mazlum Tosun
+description: >-
+  Google Cloud access through a dedicated service account: tokens minted on the host by gsk and injected by the sbx
+  proxy, a token downscoped by Credential Access Boundaries for Cloud Storage. No real token in the sandbox.
+sourceUrl: https://github.com/tosun-si/gcp-sandbox-kits
+licenses: ["Apache-2.0"]
+version: 0.1.0
+kind: mixin
+
+args:
+  project:
+    default: ""
+    pattern: '^[a-z0-9-]*$'
+    description: Google Cloud project of the client libraries (and of gcloud and bq with the bigquery kit)
+    env: GOOGLE_CLOUD_PROJECT
+  metadataHost:
+    default: "127.0.0.1:8099"
+    pattern: '^[0-9.]+:[0-9]+$'
+    description: Address of the local fake metadata server, read by the Google client libraries
+    env: GCE_METADATA_HOST
+  metadataIp:
+    default: "127.0.0.1:8099"
+    pattern: '^[0-9.]+:[0-9]+$'
+    description: Same address, for the Compute Engine detection of the client libraries
+    env: GCE_METADATA_IP
+  tokenFile:
+    default: "/home/agent/.config/gsk/token"
+    pattern: '^/[A-Za-z0-9._/-]+$'
+    description: Sentinel token file read by gcloud and bq
+    env: CLOUDSDK_AUTH_ACCESS_TOKEN_FILE
+  caBundle:
+    default: "/etc/ssl/certs/ca-certificates.crt"
+    pattern: '^/[A-Za-z0-9._/-]+$'
+    description: System CA bundle, which trusts the sbx proxy CA (bq ships its own bundle otherwise)
+    env: CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE
+
+provides: ["gcp-auth@0.1.0"]
+
+capabilities:
+  - type: com.docker.sandbox/network-policy@1
+    config:
+      runtime:
+        allow:
+          - bigquery.googleapis.com:443
+          - storage.googleapis.com:443
+
+  # Token of the service account: BigQuery rejects a downscoped token, so it gets the plain one.
+  - type: com.docker.sandbox/credential@1
+    description: Google Cloud token of the profile's service account (gsk token --target default)
+    config:
+      service: gcp
+      phase: runtime
+      apiKey:
+        name: GSK_TOKEN
+        proxyManaged: true
+        inject:
+          - {domain: bigquery.googleapis.com, header: Authorization, format: "Bearer %s"}
+
+  # Cloud Storage token, downscoped to the GCS boundaries of the profile when it has some.
+  - type: com.docker.sandbox/credential@1
+    optional: true
+    description: Cloud Storage token, downscoped to the profile's GCS boundaries (gsk token --target storage)
+    config:
+      service: gcp-storage
+      phase: runtime
+      apiKey:
+        proxyManaged: true
+        inject:
+          - {domain: storage.googleapis.com, header: Authorization, format: "Bearer %s"}
+
+  - type: com.docker.sandbox/lifecycle@1
+    config:
+      startup:
+        - command: |
+            set -e
+            mkdir -p "$(dirname "$CLOUDSDK_AUTH_ACCESS_TOKEN_FILE")"
+            printf '%s' "$GSK_TOKEN" > "$CLOUDSDK_AUTH_ACCESS_TOKEN_FILE"
+          user: agent
+          env: [GSK_TOKEN, CLOUDSDK_AUTH_ACCESS_TOKEN_FILE]
+          description: Write the sentinel token file read by gcloud and bq
+        - command: |
+            GSK_PLACEHOLDER="$GSK_TOKEN" GSK_PROJECT="$GOOGLE_CLOUD_PROJECT" GSK_LISTEN="$GCE_METADATA_HOST" \
+              exec python3 /usr/local/lib/gsk/fake_metadata.py > /tmp/gsk-metadata.log 2>&1
+          user: agent
+          background: true
+          env: [GSK_TOKEN, GOOGLE_CLOUD_PROJECT, GCE_METADATA_HOST]
+          description: Start the local fake metadata server, which serves the sentinel only
+
+  - type: com.docker.sandbox/agent-context@2
+    optional: true
+    config:
+      filename: GCP.md
+      directory: /home/agent/.config/gsk
+      content: |
+        # Google Cloud in this sandbox
+
+        Google Cloud access goes through a dedicated service account. The token in the environment, in
+        $CLOUDSDK_AUTH_ACCESS_TOKEN_FILE and from the local metadata server is a sentinel: the sandbox proxy swaps it
+        for a real token on bigquery.googleapis.com and storage.googleapis.com. Do not run `gcloud auth login` or
+        create keys: a permission error means the service account lacks the role, not that you must authenticate.
