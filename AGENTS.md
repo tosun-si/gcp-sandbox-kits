@@ -32,7 +32,7 @@ This repo follows these catalog skills. Change a convention there, not here:
 - **Tracker**: none yet
 - **Cloud projects**: dev=none yet · prd=none yet
 - **Service accounts**: none yet
-- **Non-obvious decisions**: the plan, the open questions and the phases are in `docs/brief.md` (French), until `ARCHITECTURE.md` exists. Phase 0 (spike) comes first and its results go to `docs/spike.md`: stop after it, the maintainer chooses between option A (proxy injection) and option B (local metadata server). The Kit spec is experimental: pin the `docker/sandbox-kit:3` frontend, the `sbx` version and every tool version.
+- **Non-obvious decisions**: the plan, the open questions and the phases are in `docs/brief.md` (French), until `ARCHITECTURE.md` exists. Phase 0 is done (`docs/spike.md`): option A was chosen on 2026-12-28. `sbx` runs a host command for the `gcp` secret and refreshes it, so `gsk` is a token helper, not a broker; no real token enters the sandbox. The Kit spec is experimental: pin the `docker/sandbox-kit:3` frontend, the `sbx` version and every tool version.
 
 ## Docs in sync
 
