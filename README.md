@@ -24,3 +24,7 @@ It does not install the Google Cloud CLIs as its main value (community kits alre
 ### Usage
 
 Not available yet: see the phases in [docs/brief.md](docs/brief.md).
+
+## License
+
+[Apache License 2.0](LICENSE).
