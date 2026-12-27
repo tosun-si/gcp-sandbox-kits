@@ -53,6 +53,8 @@ proxy hôte: remplace par le vrai token sur *.googleapis.com listés
 
 **On ne choisit pas sur papier** : la phase 0 tranche.
 
+> **Décision (2026-12-28) : option A**, après la phase 0 (`docs/spike.md`). `sbx` exécute lui-même une commande sur l'hôte pour produire le secret et la rafraîchit (`sbx secret set gcp --command <helper> --refresh 45m`) : **pas de broker en boucle**, `gsk` devient un helper qui affiche un token. Le faux metadata server de l'option B est gardé, mais **dans la sandbox** et ne sert que la valeur factice, pour les librairies Python.
+
 ## Phase 0 — spike (avant tout code de produit)
 
 Script `spike/` jetable. Chaque point donne un résultat noté dans `docs/spike.md`.
@@ -82,10 +84,11 @@ docker-bake.hcl
 .github/workflows/    # build, kit-tck validate, push AR, cosign sign
 ```
 
-### Broker `gsk`
+### Helper `gsk` (remplace le broker, voir la décision)
 
 - `gsk profile add <name> --sa <email> [--gcs-boundary gs://bucket/prefix:roles/storage.objectViewer]…` : la config va dans `~/.config/gsk/`.
-- `gsk up <name>` : génère le token (impersonation, plus CAB si une boundary GCS existe), le pousse dans `sbx secret set`, puis tourne au premier plan et rafraîchit à T-15 min. Ses logs affichent l'expiration, jamais le token.
+- `gsk token <name>` : affiche sur stdout un access token du SA (impersonation depuis l'ADC de l'hôte, plus CAB si une boundary GCS existe), rien d'autre. C'est la commande que `sbx` exécute.
+- `gsk bind <name>` : lance `sbx secret set gcp --command "<chemin absolu de gsk> token <name>" --refresh 45m`. Le chemin doit être absolu et hors de tout montage de sandbox.
 - `gsk doctor` : vérifie l'ADC, `roles/iam.serviceAccountTokenCreator` sur le SA, la version de `sbx` et `kit.allowedSources`.
 - Implémentation : `google-auth` (`impersonated_credentials`, `google.auth.downscoped`), et l'appel `sbx` derrière un port pour les tests.
 
