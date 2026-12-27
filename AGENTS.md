@@ -9,19 +9,19 @@
 
 - **Domain**: open-source tooling — Docker Sandboxes on Google Cloud
 - **Project**: gcp-sandbox-kits
-- **Purpose**: Docker Sandbox Kits (v3) and a host-side token broker (`gsk`) that let a coding agent work on BigQuery and GCS from a sandbox, with a dedicated service account and no long-lived credential in the microVM
+- **Purpose**: Docker Sandbox Kits (v3) and a host-side token helper (`gsk`) that let a coding agent work on BigQuery and GCS from a sandbox, with a dedicated service account and no long-lived credential in the microVM
 - **Repo layout**: standalone repo — kits, the `gsk` Python CLI, Terraform examples
 
 ## Conventions — source of truth (referenced, NOT copied)
 
 This repo follows these catalog skills. Change a convention there, not here:
 
-- `python-hexagonal-flat` — layout of the `gsk` broker (core, ports, adapters, thin CLI)
+- `python-hexagonal-flat` — layout of the `gsk` helper (core, ports, adapters, thin CLI)
 - `python-typer-cli` — the `gsk` command line
 - `python-uv-direnv` / `direnv-local-env` — uv project and local environment
-- `python-pydantic-settings` — `gsk` configuration and profiles
+- `python-pydantic-settings` — `gsk` settings
 - `python-typing-models` / `python-functional-style` — typing and code style
-- `unit-test-given-when-then` — broker tests, with fakes for `sbx` and `google-auth`
+- `unit-test-given-when-then` — gsk tests, with fakes for `sbx` and `google-auth`
 - `docker-bake-cache` / `docker-image-conventions` — building the kits
 - `cloud-run-cicd-gha` — only its Workload Identity Federation and Artifact Registry parts (no Cloud Run here)
 - `readme-manager` / `architecture-md-manager` — README and ARCHITECTURE
@@ -32,7 +32,7 @@ This repo follows these catalog skills. Change a convention there, not here:
 - **Tracker**: none yet
 - **Cloud projects**: dev=none yet · prd=none yet
 - **Service accounts**: none yet
-- **Non-obvious decisions**: the plan, the open questions and the phases are in `docs/brief.md` (French), until `ARCHITECTURE.md` exists. Phase 0 is done (`docs/spike.md`): option A was chosen on 2026-12-28. `sbx` runs a host command for the `gcp` secret and refreshes it, so `gsk` is a token helper, not a broker; no real token enters the sandbox. The Kit spec is experimental: pin the `docker/sandbox-kit:3` frontend, the `sbx` version and every tool version.
+- **Non-obvious decisions**: the plan, the open questions and the phases are in `docs/brief.md` (French), until `ARCHITECTURE.md` exists. Phase 0 is done (`docs/spike.md`): option A was chosen on 2026-12-28. `sbx` runs a host command for the `gcp` secret and refreshes it, so `gsk` is a token helper, not a broker; no real token enters the sandbox. Two sbx secrets: `gcp` (service account token, BigQuery and the other APIs) and `gcp-storage` (downscoped by Credential Access Boundaries, which only Cloud Storage accepts). The Kit spec is experimental: pin the `docker/sandbox-kit:3` frontend, the `sbx` version and every tool version.
 
 ## Docs in sync
 

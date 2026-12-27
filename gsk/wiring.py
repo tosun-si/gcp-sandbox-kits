@@ -1,0 +1,70 @@
+"""The only module that builds adapters: lazily, so `gsk --help` imports no Google library."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from functools import cache
+from pathlib import PurePath
+
+from gsk import service
+from gsk.core.binding import SecretBinding
+from gsk.core.profile import Profile, Target
+from gsk.ports import ProfileStore, SecretStore, TokenMinter
+from gsk.settings import Settings
+
+
+@dataclass(frozen=True, slots=True)
+class Services:
+    add_profile: Callable[[str, str, tuple[str, ...]], Profile]
+    list_profiles: Callable[[], tuple[Profile, ...]]
+    token: Callable[[str, Target], str]
+    bind: Callable[[str, PurePath, str, str | None], tuple[SecretBinding, ...]]
+
+
+def build_services(
+    store: ProfileStore,
+    minter: Callable[[], TokenMinter],
+    secrets: Callable[[], SecretStore],
+    *,
+    helper: PurePath,
+    config_dir: PurePath,
+) -> Services:
+    return Services(
+        add_profile=lambda name, sa, boundaries: service.add_profile(name, sa, boundaries, store=store),
+        list_profiles=lambda: service.list_profiles(store=store),
+        token=lambda name, target: service.token(name, target, store=store, minter=minter()),
+        bind=lambda name, workspace, refresh, sandbox: service.bind(
+            name,
+            helper=helper,
+            config_dir=config_dir,
+            workspace=workspace,
+            refresh=refresh,
+            sandbox=sandbox,
+            store=store,
+            minter=minter(),
+            secrets=secrets(),
+        ),
+    )
+
+
+def host_services(settings: Settings, helper: PurePath) -> Services:
+    from gsk.adapters.json_profiles import JsonProfileStore
+
+    @cache
+    def minter() -> TokenMinter:
+        from gsk.adapters.google_tokens import GoogleTokenMinter  # google-auth imported on first use only
+
+        return GoogleTokenMinter()
+
+    @cache
+    def secrets() -> SecretStore:
+        from gsk.adapters.sbx_cli import SbxCliSecretStore
+
+        return SbxCliSecretStore(settings.sbx_command)
+
+    return build_services(
+        JsonProfileStore(settings.profiles_file),
+        minter,
+        secrets,
+        helper=helper,
+        config_dir=settings.config_dir.resolve(),
+    )

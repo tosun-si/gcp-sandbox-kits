@@ -1,0 +1,45 @@
+"""In-memory fakes of the ports, matching the Protocols structurally."""
+
+from gsk.core.binding import SecretBinding
+from gsk.core.errors import CredentialsError, ProfileNotFoundError
+from gsk.core.profile import Profile
+
+SA = "gsk-test@my-project.iam.gserviceaccount.com"
+
+
+class FakeProfileStore:
+    def __init__(self, *profiles: Profile) -> None:
+        self.profiles = {p.name: p for p in profiles}
+
+    def get(self, name: str) -> Profile:
+        if name not in self.profiles:
+            raise ProfileNotFoundError(f"no profile {name!r}")
+        return self.profiles[name]
+
+    def list(self) -> tuple[Profile, ...]:
+        return tuple(sorted(self.profiles.values(), key=lambda p: p.name))
+
+    def save(self, profile: Profile) -> None:
+        self.profiles[profile.name] = profile
+
+
+class FakeTokenMinter:
+    def __init__(self, denied: frozenset[str] = frozenset()) -> None:
+        self._denied = denied
+
+    def service_account_token(self, service_account: str) -> str:
+        if service_account in self._denied:
+            raise CredentialsError(f"cannot mint a token for {service_account}")
+        return f"sa-token:{service_account}"
+
+    def storage_token(self, profile: Profile) -> str:
+        self.service_account_token(profile.service_account)
+        return f"storage-token:{profile.name}"
+
+
+class FakeSecretStore:
+    def __init__(self) -> None:
+        self.bindings: list[SecretBinding] = []
+
+    def set_command_secret(self, binding: SecretBinding) -> None:
+        self.bindings.append(binding)
