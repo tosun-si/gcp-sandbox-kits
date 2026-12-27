@@ -22,7 +22,8 @@ It does not install the Google Cloud CLIs as its main value (community kits alre
 - [Google Cloud CLI](https://cloud.google.com/sdk/docs/install), with Application Default Credentials:
   `gcloud auth application-default login`
 - [uv](https://docs.astral.sh/uv/)
-- A service account for the sandbox, and `roles/iam.serviceAccountTokenCreator` on it for your account
+- A service account for the sandbox, and `roles/iam.serviceAccountTokenCreator` on it for your account: the
+  [Terraform example](#google-cloud-setup) creates them
 
 ### Installation
 
@@ -32,6 +33,21 @@ directory):
 ```bash
 uv tool install git+https://github.com/tosun-si/gcp-sandbox-kits
 ```
+
+### Google Cloud setup
+
+[`examples/terraform`](examples/terraform) creates the least-privilege side: a service account, a dataset it
+reads, a scratch dataset whose tables expire, a bucket, and the token creator role for you (Terraform >= 1.9):
+
+```bash
+cd examples/terraform && cp terraform.tfvars.example terraform.tfvars
+```
+
+```bash
+terraform init && terraform apply
+```
+
+The `gsk_profile_add` output is the command that creates the matching `gsk` profile.
 
 ### Usage
 
