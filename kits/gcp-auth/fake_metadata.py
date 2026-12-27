@@ -14,6 +14,8 @@ PREFIX = "/computeMetadata/v1"
 class Handler(BaseHTTPRequestHandler):
     def do_GET(self) -> None:
         path = self.path.split("?")[0].rstrip("/")
+        # google-auth reads the account email from .../default, then asks .../<email>/token: same account.
+        path = path.replace(f"/service-accounts/{EMAIL}", "/service-accounts/default")
         routes = {
             "": "ok",
             PREFIX: "ok",
