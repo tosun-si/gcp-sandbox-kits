@@ -1,4 +1,5 @@
 """Fake GCE metadata server for the sandbox: serves only the placeholder token, never a real one."""
+
 import json
 import os
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -23,7 +24,9 @@ class Handler(BaseHTTPRequestHandler):
             f"{PREFIX}/instance/service-accounts/default/scopes": "https://www.googleapis.com/auth/cloud-platform",
         }
         if path.endswith("/instance/service-accounts/default") or path.endswith("/instance/service-accounts"):
-            body = json.dumps({"email": EMAIL, "scopes": ["https://www.googleapis.com/auth/cloud-platform"], "aliases": ["default"]})
+            body = json.dumps(
+                {"email": EMAIL, "scopes": ["https://www.googleapis.com/auth/cloud-platform"], "aliases": ["default"]}
+            )
         elif path in routes:
             body = routes[path]
         else:

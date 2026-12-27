@@ -1,0 +1,52 @@
+[project]
+name = "gcp-sandbox-kits"
+version = "0.1.0"
+description = "Token helper for Docker Sandboxes on Google Cloud: a dedicated service account's token, minted on the host, injected by the sbx proxy."
+readme = "README.md"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "google-auth[requests]>=2.40",
+    "pydantic-settings>=2.10",
+    "typer>=0.20",
+]
+
+[project.scripts]
+gsk = "gsk.cli:run"
+
+[dependency-groups]
+dev = [
+    "mypy>=1.18",
+    "pytest>=8.4",
+    "ruff>=0.14",
+]
+
+[build-system]
+requires = ["uv_build>=0.9,<0.13"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "gsk"
+module-root = ""
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "RUF"]
+
+[tool.mypy]
+strict = true
+packages = ["gsk"]
+
+[[tool.mypy.overrides]]
+module = ["google.*"]
+ignore_missing_imports = true
+
+[[tool.mypy.overrides]]
+module = ["gsk.adapters.google_tokens"]
+disallow_untyped_calls = false
