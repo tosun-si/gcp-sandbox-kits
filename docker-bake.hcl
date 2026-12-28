@@ -1,9 +1,9 @@
 # Kits of gcp-sandbox-kits. Build: docker buildx bake -f docker-bake.hcl
-# Publish: REGISTRY=docker.io/mazlumtosun docker buildx bake -f docker-bake.hcl --push
+# Publish: REGISTRY=docker.io/groupbees docker buildx bake -f docker-bake.hcl --push
 # The kit frontend needs a docker-container builder (the docker driver drops the descriptor annotations).
 
 variable "REGISTRY" {
-  default = "docker.io/mazlumtosun"
+  default = "docker.io/groupbees"
 }
 
 variable "VERSION" {
