@@ -1,11 +1,13 @@
 #!/bin/sh
 # Run inside the sandbox: google-cloud-bigquery through google.auth.default(), no code change.
 set -e
+# Usage: PROJECT=<id> PLACEHOLDER=<sentinel of the sbx secret> sh q4-python.sh
+: "${PROJECT:?}" "${PLACEHOLDER:?}"
 python3 -m venv /tmp/venv >/dev/null && /tmp/venv/bin/pip -q install google-cloud-bigquery >/dev/null 2>&1
-GSK_PLACEHOLDER=sbx-cs-Qi9JKuIThloocGS0 GSK_PROJECT=gb-poc-373711 GSK_SA_EMAIL=gsk-spike@gb-poc-373711.iam.gserviceaccount.com \
+GSK_PLACEHOLDER="$PLACEHOLDER" GSK_PROJECT="$PROJECT" GSK_SA_EMAIL="gsk-spike@$PROJECT.iam.gserviceaccount.com" \
   python3 /tmp/fake_metadata.py > /tmp/metadata.log 2>&1 &
 sleep 1
-export GCE_METADATA_HOST=127.0.0.1:8099 GCE_METADATA_IP=127.0.0.1:8099 GOOGLE_CLOUD_PROJECT=gb-poc-373711
+export GCE_METADATA_HOST=127.0.0.1:8099 GCE_METADATA_IP=127.0.0.1:8099 GOOGLE_CLOUD_PROJECT="$PROJECT"
 /tmp/venv/bin/python - <<'PY'
 import google.auth
 from google.cloud import bigquery
