@@ -1,9 +1,9 @@
 # Phase 0 — spike results
 
 Environment: `sbx` v0.57.0 (Homebrew), Docker 29.4.1, macOS arm64, global network policy `balanced`.
-GCP test project `gb-poc-373711`, service account `gsk-spike@gb-poc-373711.iam.gserviceaccount.com`:
+GCP test project `<project>`, service account `gsk-spike@<project>.iam.gserviceaccount.com`:
 `roles/bigquery.jobUser` on the project, `dataViewer` on `gsk_spike_ro`, `dataEditor` on `gsk_spike_scratch`,
-`storage.objectViewer` on the bucket `gb-poc-373711-gsk-spike`. Resources: `spike/setup.sh`. Run on 2026-12-27/28.
+`storage.objectViewer` on the bucket `<project>-gsk-spike`. Resources: `spike/setup.sh`. Run on 2026-12-27/28.
 
 ## Decision input: option A works, without a broker daemon
 
@@ -92,6 +92,6 @@ anonymous BuildKit. The spike uses `debian:trixie-slim` as the diff base of a co
 | 3 | `bq` / `gcloud storage` with the injected token; domains called | ✅ With `CLOUDSDK_AUTH_ACCESS_TOKEN_FILE` (placeholder) and `CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE`: `bq query`, `bq ls` OK, `bq rm` denied by IAM, `gcloud storage cat/ls` OK. Runtime hosts: `bigquery.googleapis.com`, `storage.googleapis.com`. Blocked and harmless: `metadata.google.internal` (gcloud's GCE detection). |
 | 4 | `google-cloud-bigquery` through a local fake metadata server | ✅ `spike/fake_metadata.py` serves only the placeholder. With `GCE_METADATA_HOST=127.0.0.1:8099` and `GCE_METADATA_IP`, `google.auth.default()` returns Compute Engine credentials; query OK, `delete_table` 403. Paths called: `/`, `.../service-accounts/default/?recursive=true`, `.../default/token`, `/project/project-id`. No code change needed in the client (so in BigTesty). |
 | 5 | Docker Bake builds a kit | ✅ `docker buildx bake` with `dockerfile = "gcp-auth.yaml"` and a `docker-container` builder runs the `docker/sandbox-kit:3` frontend and exports the OCI image (`spike/docker-bake.hcl`). `sbx kit inspect ./kits/gcp-auth` reads it: mixin, v3, 2 allow rules, 1 credential, 1 proxy-managed env, 1 startup command. |
-| 6 | `sbx run` accepts an Artifact Registry kit ref | ✅ After adding `europe-docker.pkg.dev/gb-poc-373711/` to `kit.allowedSources`, `sbx kit inspect` reads the multi-arch kit pushed by `buildx --push`. Needs a pull credential for a private repository (see above). |
+| 6 | `sbx run` accepts an Artifact Registry kit ref | ✅ After adding `europe-docker.pkg.dev/<project>/` to `kit.allowedSources`, `sbx kit inspect` reads the multi-arch kit pushed by `buildx --push`. Needs a pull credential for a private repository (see above). |
 | 7 | Namespace of the v3 base workloads | ✅ `docker.io/sbx/*` is v3 now: the `shell` agent resolves to `docker.io/sbx/shell` (Schema v3), and `docker.io/sbx/claude` is v3. The spec README ("`sbx/*` is the v2 line") is outdated. |
 | — | End-to-end with the `gcp-auth` kit | ✅ `sbx create shell --kit ./kits/gcp-auth --kit-arg project=…`, binding approved once. With nothing set up by hand in the sandbox: `GSK_TOKEN`, the token file and the metadata server all hold `proxy-managed`; `google-cloud-bigquery` reads, `delete_table` on the read-only dataset is Forbidden, the write to the scratch dataset passes; `google-cloud-storage` reads the bucket. No `ya29.` token in any file or env var of the sandbox (`spike/e2e.sh`). |
