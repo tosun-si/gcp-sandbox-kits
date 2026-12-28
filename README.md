@@ -1,5 +1,7 @@
 # gcp-sandbox-kits
 
+[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml)
+
 Docker Sandbox Kits and a host-side token helper to let a coding agent work on BigQuery and Cloud Storage from a Docker Sandbox, without a long-lived Google Cloud credential in the microVM.
 
 ## Description
@@ -109,6 +111,26 @@ docker buildx create --name kit-builder --driver docker-container --bootstrap
 
 ```bash
 docker buildx bake --builder kit-builder -f docker-bake.hcl --set '*.output=type=cacheonly'
+```
+
+## Release
+
+A `v*` tag publishes the kits (`.github/workflows/release.yml`):
+
+| Step | Result |
+|------|--------|
+| Version check | the tag must match `version` in `pyproject.toml` and in every kit |
+| Bake, amd64 and arm64 | `docker.io/mazlumtosun/sbx-kit-gcp-auth:<version>`, `docker.io/mazlumtosun/sbx-kit-bigquery:<version>` |
+| Signature | cosign keyless, by digest, with the GitHub OIDC identity of the workflow |
+| GitHub Release | the tag message, then the merged pull requests |
+
+The workflow runs in the `release` environment, which holds the `DOCKERHUB_TOKEN` secret (a Docker Hub access token
+with read and write access) and the `DOCKERHUB_USERNAME` variable. Verify a kit:
+
+```bash
+cosign verify docker.io/mazlumtosun/sbx-kit-gcp-auth:<version> \
+  --certificate-identity-regexp '^https://github.com/tosun-si/gcp-sandbox-kits/.github/workflows/release.yml@refs/tags/v' \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
 
 ## License
