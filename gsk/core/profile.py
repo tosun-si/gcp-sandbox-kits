@@ -58,7 +58,14 @@ def new_profile(name: str, service_account: str, boundaries: tuple[str, ...] = (
 
 
 def boundary_condition(boundary: GcsBoundary) -> str | None:
-    """The CEL condition limiting a boundary to its prefix, or None for the whole bucket."""
+    """The CEL condition limiting a boundary to its prefix, or None for the whole bucket.
+
+    Objects match on their name; listing the bucket matches on the listed prefix, which clients such as
+    `gcloud storage cp` need before they write.
+    """
     if not boundary.prefix:
         return None
-    return f"resource.name.startsWith('projects/_/buckets/{boundary.bucket}/objects/{boundary.prefix}')"
+    return (
+        f"resource.name.startsWith('projects/_/buckets/{boundary.bucket}/objects/{boundary.prefix}') || "
+        f"api.getAttribute('storage.googleapis.com/objectListPrefix', '').startsWith('{boundary.prefix}')"
+    )
