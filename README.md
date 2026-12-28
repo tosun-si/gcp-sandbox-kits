@@ -120,7 +120,7 @@ A `v*` tag publishes the kits (`.github/workflows/release.yml`):
 | Step | Result |
 |------|--------|
 | Version check | the tag must match `version` in `pyproject.toml` and in every kit |
-| Bake, amd64 and arm64 | `docker.io/mazlumtosun/sbx-kit-gcp-auth:<version>`, `docker.io/mazlumtosun/sbx-kit-bigquery:<version>` |
+| Bake, amd64 and arm64 | `docker.io/groupbees/sbx-kit-gcp-auth:<version>`, `docker.io/groupbees/sbx-kit-bigquery:<version>` |
 | Signature | cosign keyless, by digest, with the GitHub OIDC identity of the workflow |
 | GitHub Release | the tag message, then the merged pull requests |
 
@@ -128,7 +128,7 @@ The workflow runs in the `release` environment, which holds the `DOCKERHUB_TOKEN
 with read and write access) and the `DOCKERHUB_USERNAME` variable. Verify a kit:
 
 ```bash
-cosign verify docker.io/mazlumtosun/sbx-kit-gcp-auth:<version> \
+cosign verify docker.io/groupbees/sbx-kit-gcp-auth:<version> \
   --certificate-identity-regexp '^https://github.com/tosun-si/gcp-sandbox-kits/.github/workflows/release.yml@refs/tags/v' \
   --certificate-oidc-issuer https://token.actions.githubusercontent.com
 ```
