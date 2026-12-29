@@ -1,6 +1,6 @@
 # gcp-sandbox-kits
 
-[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml)
+[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/releases) [![gcp-auth kit](https://img.shields.io/docker/v/groupbees/sbx-kit-gcp-auth?sort=semver&label=gcp-auth%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-gcp-auth) [![bigquery kit](https://img.shields.io/docker/v/groupbees/sbx-kit-bigquery?sort=semver&label=bigquery%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-bigquery) [![license](https://img.shields.io/github/license/tosun-si/gcp-sandbox-kits)](LICENSE)
 
 Docker Sandbox Kits and a host-side token helper to let a coding agent work on BigQuery and Cloud Storage from a Docker Sandbox, without a long-lived Google Cloud credential in the microVM.
 
@@ -13,7 +13,7 @@ A coding agent running on a laptop uses the developer's Application Default Cred
 
 It does not install the Google Cloud CLIs as its main value (community kits already do): its value is the authentication and the least-privilege access.
 
-**Status: pre-MVP.** The `gsk` token helper and the kits work locally; the kits are not published yet. The plan is in
+**Status: early (v0.1.0).** The kits are published on Docker Hub and signed with cosign. The plan is in
 [docs/brief.md](docs/brief.md) and the spike results in [docs/spike.md](docs/spike.md).
 
 ## Getting started
