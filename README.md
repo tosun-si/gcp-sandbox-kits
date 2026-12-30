@@ -1,6 +1,6 @@
 # gcp-sandbox-kits
 
-[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/releases) [![gcp-auth kit](https://img.shields.io/docker/v/groupbees/sbx-kit-gcp-auth?sort=semver&label=gcp-auth%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-gcp-auth) [![bigquery kit](https://img.shields.io/docker/v/groupbees/sbx-kit-bigquery?sort=semver&label=bigquery%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-bigquery) [![license](https://img.shields.io/github/license/tosun-si/gcp-sandbox-kits)](LICENSE)
+[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/releases) [![gcp-auth kit](https://img.shields.io/docker/v/groupbees/sbx-kit-gcp-auth?sort=semver&label=gcp-auth%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-gcp-auth) [![bigquery kit](https://img.shields.io/docker/v/groupbees/sbx-kit-bigquery?sort=semver&label=bigquery%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-bigquery) [![PyPI](https://img.shields.io/pypi/v/gcp-sandbox-kits?label=gsk%20on%20PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/gcp-sandbox-kits/) [![license](https://img.shields.io/github/license/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/blob/main/LICENSE)
 
 Docker Sandbox Kits and a host-side token helper to let a coding agent work on BigQuery and Cloud Storage from a Docker Sandbox, without a long-lived Google Cloud credential in the microVM.
 
@@ -13,7 +13,7 @@ A coding agent running on a laptop uses the developer's Application Default Cred
 
 It does not install the Google Cloud CLIs as its main value (community kits already do): its value is the authentication and the least-privilege access.
 
-**Status: early (v0.1.0).** The kits are published on Docker Hub and signed with cosign. The plan is in
+**Status: early.** The kits are published on Docker Hub and signed with cosign, `gsk` on PyPI. The plan is in
 [docs/brief.md](docs/brief.md) and the spike results in [docs/spike.md](docs/spike.md).
 
 ## Getting started
@@ -33,7 +33,7 @@ Install `gsk` as a tool, outside any workspace a sandbox mounts (`gsk bind` refu
 directory):
 
 ```bash
-uv tool install git+https://github.com/tosun-si/gcp-sandbox-kits
+uv tool install gcp-sandbox-kits
 ```
 
 ### Google Cloud setup
@@ -115,17 +115,19 @@ docker buildx bake --builder kit-builder -f docker-bake.hcl --set '*.output=type
 
 ## Release
 
-A `v*` tag publishes the kits (`.github/workflows/release.yml`):
+A `v*` tag publishes the kits and `gsk` (`.github/workflows/release.yml`):
 
 | Step | Result |
 |------|--------|
 | Version check | the tag must match `version` in `pyproject.toml` and in every kit |
 | Bake, amd64 and arm64 | `docker.io/groupbees/sbx-kit-gcp-auth:<version>`, `docker.io/groupbees/sbx-kit-bigquery:<version>` |
 | Signature | cosign keyless, by digest, with the GitHub OIDC identity of the workflow |
+| PyPI | `gcp-sandbox-kits` (the `gsk` command), through Trusted Publishing, with its attestations |
 | GitHub Release | the tag message, then the merged pull requests |
 
-The workflow runs in the `release` environment, which holds the `DOCKERHUB_TOKEN` secret (a Docker Hub access token
-with read and write access) and the `DOCKERHUB_USERNAME` variable. Verify a kit:
+The kits job runs in the `release` environment, which holds the `DOCKERHUB_TOKEN` secret (a Docker Hub access token
+with read and write access) and the `DOCKERHUB_USERNAME` variable. The PyPI job runs in the `pypi` environment, with no
+secret: PyPI trusts the workflow through OIDC. Verify a kit:
 
 ```bash
 cosign verify docker.io/groupbees/sbx-kit-gcp-auth:<version> \
