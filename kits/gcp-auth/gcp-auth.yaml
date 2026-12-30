@@ -14,7 +14,7 @@ description: >-
   proxy, a token downscoped by Credential Access Boundaries for Cloud Storage. No real token in the sandbox.
 sourceUrl: https://github.com/tosun-si/gcp-sandbox-kits
 licenses: ["Apache-2.0"]
-version: 0.1.0
+version: 0.2.0
 kind: mixin
 
 args:
@@ -44,7 +44,7 @@ args:
     description: System CA bundle, which trusts the sbx proxy CA (bq ships its own bundle otherwise)
     env: CLOUDSDK_CORE_CUSTOM_CA_CERTS_FILE
 
-provides: ["gcp-auth@0.1.0"]
+provides: ["gcp-auth@0.2.0"]
 
 capabilities:
   - type: com.docker.sandbox/network-policy@1

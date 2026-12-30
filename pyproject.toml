@@ -1,15 +1,20 @@
 [project]
 name = "gcp-sandbox-kits"
-version = "0.1.0"
+version = "0.2.0"
 description = "Token helper for Docker Sandboxes on Google Cloud: a dedicated service account's token, minted on the host, injected by the sbx proxy."
 readme = "README.md"
 license = "Apache-2.0"
+license-files = ["LICENSE"]
 requires-python = ">=3.12"
 dependencies = [
     "google-auth[requests]>=2.40",
     "pydantic-settings>=2.10",
     "typer>=0.20",
 ]
+
+[project.urls]
+Repository = "https://github.com/tosun-si/gcp-sandbox-kits"
+Changelog = "https://github.com/tosun-si/gcp-sandbox-kits/releases"
 
 [project.scripts]
 gsk = "gsk.cli:run"
