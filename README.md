@@ -68,14 +68,24 @@ Bind it to the sbx secrets `gcp` (BigQuery and the other APIs) and `gcp-storage`
 gsk bind dev
 ```
 
-`gsk token dev [--target storage]` prints a token, to check a profile.
-
-Run an agent with the kits, from this repository until they are published. `sbx` asks once to approve the `gcp`
-and `gcp-storage` credentials of the `gcp-auth` kit:
+Check the setup: the gsk path sbx runs, the sbx version, the allowed kit sources, the stored secrets, the host
+credentials and the tokens of each profile (`roles/iam.serviceAccountTokenCreator`). It exits with 1 on a failure:
 
 ```bash
-sbx run claude --kit ./kits/gcp-auth --kit ./kits/bigquery --kit-arg project=my-project .
+gsk doctor
 ```
+
+`gsk token dev [--target storage]` prints a token, to check a profile.
+
+Run an agent with the published kits. `sbx` asks once to approve the `gcp` and `gcp-storage` credentials of the
+`gcp-auth` kit:
+
+```bash
+sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.2.0 \
+  --kit docker.io/groupbees/sbx-kit-bigquery:0.2.0 --kit-arg project=my-project .
+```
+
+From a clone, `--kit ./kits/gcp-auth --kit ./kits/bigquery` runs the kits of the working tree.
 
 | Kit | Gives the sandbox |
 |-----|-------------------|
@@ -112,6 +122,10 @@ docker buildx create --name kit-builder --driver docker-container --bootstrap
 ```bash
 docker buildx bake --builder kit-builder -f docker-bake.hcl --set '*.output=type=cacheonly'
 ```
+
+CI also validates the kit manifests against the Kit spec JSON schema (pinned to a commit). Every Monday,
+[`spec-watch`](.github/workflows/spec-watch.yml) builds them with the latest `docker/sandbox-kit:3` frontend and the
+schema of main, and opens an issue when the spec has changed under them.
 
 ## Release
 

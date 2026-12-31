@@ -7,8 +7,9 @@ from pathlib import PurePath
 
 from gsk import service
 from gsk.core.binding import SecretBinding
+from gsk.core.doctor import Check
 from gsk.core.profile import Profile, Target
-from gsk.ports import ProfileStore, SecretStore, TokenMinter
+from gsk.ports import ProfileStore, SbxHost, SecretStore, TokenMinter
 from gsk.settings import Settings
 
 
@@ -18,12 +19,14 @@ class Services:
     list_profiles: Callable[[], tuple[Profile, ...]]
     token: Callable[[str, Target], str]
     bind: Callable[[str, PurePath, str, str | None], tuple[SecretBinding, ...]]
+    doctor: Callable[[str | None, PurePath], tuple[Check, ...]]
 
 
 def build_services(
     store: ProfileStore,
     minter: Callable[[], TokenMinter],
     secrets: Callable[[], SecretStore],
+    sbx: Callable[[], SbxHost],
     *,
     helper: PurePath,
     config_dir: PurePath,
@@ -43,6 +46,15 @@ def build_services(
             minter=minter(),
             secrets=secrets(),
         ),
+        doctor=lambda name, workspace: service.doctor(
+            name,
+            helper=helper,
+            config_dir=config_dir,
+            workspace=workspace,
+            store=store,
+            minter=minter(),
+            sbx=sbx(),
+        ),
     )
 
 
@@ -61,10 +73,17 @@ def host_services(settings: Settings, helper: PurePath) -> Services:
 
         return SbxCliSecretStore(settings.sbx_command)
 
+    @cache
+    def sbx() -> SbxHost:
+        from gsk.adapters.sbx_cli import SbxCliHost
+
+        return SbxCliHost(settings.sbx_command)
+
     return build_services(
         JsonProfileStore(settings.profiles_file),
         minter,
         secrets,
+        sbx,
         helper=helper,
         config_dir=settings.config_dir.resolve(),
     )

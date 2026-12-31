@@ -1,0 +1,49 @@
+# Every week: build the kits with the latest v3 frontend and the Kit spec schema of main, not the pinned ones.
+# The Kit spec is experimental: a failure here is a spec change to handle before bumping the pins; it opens an issue.
+name: spec-watch
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  latest-spec:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      - name: Validate the kit manifests against the schema of main
+        run: >-
+          uvx check-jsonschema@0.33.0
+          --schemafile https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+          kits/*/*.yaml
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Build the kits with the latest v3 frontend
+        # BUILDKIT_SYNTAX overrides the pinned `# syntax=` line of each kit.
+        run: >-
+          docker buildx bake -f docker-bake.hcl
+          --set '*.platform=linux/amd64'
+          --set '*.args.BUILDKIT_SYNTAX=docker/sandbox-kit:3'
+          --set '*.output=type=cacheonly'
+
+  report:
+    needs: latest-spec
+    if: failure()
+    runs-on: ubuntu-24.04
+    permissions:
+      issues: write
+    steps:
+      - name: Open an issue, once
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TITLE: "The kits fail with the latest Kit spec"
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$(gh issue list --state open --search "in:title \"$TITLE\"" --json number --jq '.[].number')" ]; then
+            gh issue create --title "$TITLE" --body "spec-watch failed with the latest \`docker/sandbox-kit:3\` frontend or the schema of main: $RUN_URL"
+          fi

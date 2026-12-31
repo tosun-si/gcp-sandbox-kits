@@ -7,6 +7,7 @@ from typing import Annotated
 
 import typer
 
+from gsk.core.doctor import healthy
 from gsk.core.errors import GskError
 from gsk.core.profile import Target
 from gsk.settings import Settings
@@ -92,6 +93,19 @@ def bind(
     bindings = services().bind(name, Path.cwd().resolve(), refresh, sandbox)
     for binding in bindings:
         typer.echo(f"sbx secret {binding.service}: `{binding.command}` every {binding.refresh}", err=True)
+
+
+@app.command()
+def doctor(
+    name: Annotated[str | None, typer.Argument(help="Profile to check (default: every profile).")] = None,
+) -> None:
+    """Check the host setup: gsk path, sbx, allowed kit sources, sbx secrets, host credentials and profile tokens."""
+    checks = services().doctor(name, Path.cwd().resolve())
+    width = max(len(check.name) for check in checks)
+    for check in checks:
+        typer.echo(f"{check.status.value:<4}  {check.name:<{width}}  {check.detail}")
+    if not healthy(checks):
+        raise typer.Exit(1)
 
 
 def run() -> None:
