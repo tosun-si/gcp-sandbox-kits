@@ -1,6 +1,6 @@
 [project]
 name = "gcp-sandbox-kits"
-version = "0.2.0"
+version = "0.3.0"
 description = "Token helper for Docker Sandboxes on Google Cloud: a dedicated service account's token, minted on the host, injected by the sbx proxy."
 readme = "README.md"
 license = "Apache-2.0"
