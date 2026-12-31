@@ -11,7 +11,7 @@ description: >-
   gcp-auth kit.
 sourceUrl: https://github.com/tosun-si/gcp-sandbox-kits
 licenses: ["Apache-2.0"]
-version: 0.3.0
+version: 0.4.0
 kind: mixin
 
 provides: ["bigquery-cli@596.0.2"]

@@ -84,8 +84,8 @@ Run an agent with the published kits. `sbx` asks once to approve the `gcp` and `
 `gcp-auth` kit:
 
 ```bash
-sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.3.0 \
-  --kit docker.io/groupbees/sbx-kit-bigquery:0.3.0 --kit-arg project=my-project .
+sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.4.0 \
+  --kit docker.io/groupbees/sbx-kit-bigquery:0.4.0 --kit-arg project=my-project .
 ```
 
 From a clone, `--kit ./kits/gcp-auth --kit ./kits/bigquery` runs the kits of the working tree.
