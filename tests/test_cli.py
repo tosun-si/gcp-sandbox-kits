@@ -6,7 +6,7 @@ from typer.testing import CliRunner
 from gsk import cli
 from gsk.core.profile import Profile
 from gsk.wiring import Services, build_services
-from tests.conftest import SA, FakeProfileStore, FakeSecretStore, FakeTokenMinter
+from tests.conftest import SA, FakeProfileStore, FakeSbxHost, FakeSecretStore, FakeTokenMinter
 
 runner = CliRunner()
 
@@ -16,6 +16,7 @@ def fake_services(*profiles: Profile) -> Services:
         FakeProfileStore(*profiles),
         FakeTokenMinter,
         FakeSecretStore,
+        FakeSbxHost,
         helper=PurePath("/opt/gsk"),
         config_dir=PurePath("/home/me/.config/gsk"),
     )
@@ -56,3 +57,25 @@ def test_given_new_profile_when_profile_add_then_listed(monkeypatch: pytest.Monk
 
     # THEN
     assert result.stdout == f"dev\t{SA}\tgs://my-bucket/p/:roles/storage.objectViewer\n"
+
+
+@pytest.mark.parametrize(
+    ("profiles", "exit_code"),
+    [
+        # --- Case 1: a profile whose token can be minted: healthy ---
+        ((Profile("dev", SA),), 0),
+        # --- Case 2: no profile at all: a failing check ---
+        ((), 1),
+    ],
+)
+def test_given_host_setup_when_doctor_then_exit_code_follows_failures(
+    monkeypatch: pytest.MonkeyPatch, profiles: tuple[Profile, ...], exit_code: int
+) -> None:
+    # GIVEN
+    monkeypatch.setattr(cli, "services", lambda: fake_services(*profiles))
+
+    # WHEN
+    result = runner.invoke(cli.app, ["doctor"])
+
+    # THEN
+    assert result.exit_code == exit_code

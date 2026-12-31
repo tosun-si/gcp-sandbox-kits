@@ -1,10 +1,15 @@
 """The operations of gsk: one function each, ports as keyword-only arguments."""
 
+from collections.abc import Callable
+from functools import partial
 from pathlib import PurePath
 
+from gsk.core import doctor as checks
 from gsk.core.binding import SecretBinding, plan_bindings
+from gsk.core.doctor import Check, Status
+from gsk.core.errors import GskError
 from gsk.core.profile import Profile, Target, new_profile
-from gsk.ports import ProfileStore, SecretStore, TokenMinter
+from gsk.ports import ProfileStore, SbxHost, SecretStore, TokenMinter
 
 
 def add_profile(name: str, service_account: str, boundaries: tuple[str, ...] = (), *, store: ProfileStore) -> Profile:
@@ -52,3 +57,59 @@ def bind(
     for binding in bindings:
         secrets.set_command_secret(binding)
     return bindings
+
+
+def doctor(
+    name: str | None,
+    *,
+    helper: PurePath,
+    config_dir: PurePath,
+    workspace: PurePath,
+    store: ProfileStore,
+    minter: TokenMinter,
+    sbx: SbxHost,
+) -> tuple[Check, ...]:
+    """Check the host setup, from sbx to the tokens of one profile (or of every profile when no name is given).
+
+    A failing check is reported, never raised, so that one problem does not hide the next ones.
+    """
+    found: list[Check] = [checks.check_paths(helper, config_dir, workspace)]
+    version = sbx.version()
+    found.append(checks.check_sbx_version(version))
+    if version is not None:
+        found += [_safely("kit sources", lambda: checks.check_kit_sources(sbx.kit_sources()))]
+        found += [_safely("sbx secrets", lambda: checks.check_secrets(sbx.secret_names()))]
+    found.append(_safely("host credentials", lambda: _host_credentials(minter)))
+    if found[-1].status is Status.OK:
+        found += _profile_checks(name, store=store, minter=minter)
+    return tuple(found)
+
+
+def _host_credentials(minter: TokenMinter) -> Check:
+    minter.check_host_credentials()
+    return Check("host credentials", Status.OK, "Application Default Credentials found")
+
+
+def _profile_checks(name: str | None, *, store: ProfileStore, minter: TokenMinter) -> list[Check]:
+    try:
+        profiles = (store.get(name),) if name else store.list()
+    except GskError as exc:
+        return [Check("profiles", Status.FAIL, str(exc))]
+    if not profiles:
+        return [Check("profiles", Status.FAIL, "no profile: run `gsk profile add <name> --sa <email>`")]
+    return [_safely(f"profile {p.name}", partial(_profile_tokens, p, minter)) for p in profiles]
+
+
+def _profile_tokens(profile: Profile, minter: TokenMinter) -> Check:
+    minter.service_account_token(profile.service_account)
+    if profile.gcs_boundaries:
+        minter.storage_token(profile)
+        return Check(f"profile {profile.name}", Status.OK, f"{profile.service_account}, downscoped storage token")
+    return Check(f"profile {profile.name}", Status.OK, profile.service_account)
+
+
+def _safely(name: str, run: Callable[[], Check]) -> Check:
+    try:
+        return run()
+    except GskError as exc:
+        return Check(name, Status.FAIL, str(exc))

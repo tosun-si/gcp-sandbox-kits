@@ -31,10 +31,30 @@ class TokenMinter(Protocol):
         """A token of the profile's service account, downscoped to its GCS boundaries. Raises CredentialsError."""
         ...
 
+    def check_host_credentials(self) -> None:
+        """Raises CredentialsError when the host has no Application Default Credentials."""
+        ...
+
 
 class SecretStore(Protocol):
     """The sbx secret store of the host."""
 
     def set_command_secret(self, binding: SecretBinding) -> None:
         """Stores a command secret that sbx runs and refreshes on the host. Raises SbxError."""
+        ...
+
+
+class SbxHost(Protocol):
+    """What the sbx installation of the host reports."""
+
+    def version(self) -> str | None:
+        """The output of `sbx version`, or None when sbx is not installed."""
+        ...
+
+    def kit_sources(self) -> tuple[str, ...]:
+        """The `kit.allowedSources` prefixes. Raises SbxError."""
+        ...
+
+    def secret_names(self) -> frozenset[str]:
+        """The names of the stored secrets, never their values. Raises SbxError."""
         ...

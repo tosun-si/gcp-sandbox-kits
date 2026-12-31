@@ -36,6 +36,14 @@ class GoogleTokenMinter:
             ) from exc
         return str(credentials.token)
 
+    def check_host_credentials(self) -> None:
+        try:
+            default(scopes=_SCOPES)
+        except DefaultCredentialsError as exc:
+            raise CredentialsError(
+                "no Application Default Credentials on the host: run `gcloud auth application-default login`"
+            ) from exc
+
     def service_account_token(self, service_account: str) -> str:
         return self._refresh(self._impersonated(service_account), service_account)
 

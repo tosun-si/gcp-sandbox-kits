@@ -24,8 +24,13 @@ class FakeProfileStore:
 
 
 class FakeTokenMinter:
-    def __init__(self, denied: frozenset[str] = frozenset()) -> None:
+    def __init__(self, denied: frozenset[str] = frozenset(), *, adc: bool = True) -> None:
         self._denied = denied
+        self._adc = adc
+
+    def check_host_credentials(self) -> None:
+        if not self._adc:
+            raise CredentialsError("no Application Default Credentials on the host")
 
     def service_account_token(self, service_account: str) -> str:
         if service_account in self._denied:
@@ -43,3 +48,22 @@ class FakeSecretStore:
 
     def set_command_secret(self, binding: SecretBinding) -> None:
         self.bindings.append(binding)
+
+
+class FakeSbxHost:
+    def __init__(
+        self,
+        version: str | None = "sbx version v0.57.0 abc",
+        sources: tuple[str, ...] = ("docker.io/", "dhi.io/"),
+        secrets: frozenset[str] = frozenset({"gcp", "gcp-storage"}),
+    ) -> None:
+        self._version, self._sources, self._secrets = version, sources, secrets
+
+    def version(self) -> str | None:
+        return self._version
+
+    def kit_sources(self) -> tuple[str, ...]:
+        return self._sources
+
+    def secret_names(self) -> frozenset[str]:
+        return self._secrets
