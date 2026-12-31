@@ -27,3 +27,11 @@ class UnsafeHelperPathError(GskError):
 
 class SbxError(GskError):
     """The sbx CLI is missing or refused a command."""
+
+
+class InvalidWindowError(GskError):
+    """An audit window is not `<n>m`, `<n>h` or `<n>d`, or is longer than the logs are kept."""
+
+
+class AuditUnavailableError(GskError):
+    """The audit logs of a project cannot be read with the host credentials."""

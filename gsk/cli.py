@@ -1,12 +1,15 @@
 """gsk: mint Google Cloud tokens on the host for Docker Sandboxes, and bind them to the sbx secrets."""
 
+import json
 import shutil
 import sys
+from enum import StrEnum
 from pathlib import Path
 from typing import Annotated
 
 import typer
 
+from gsk.core.audit import AuditReport, parse_window
 from gsk.core.doctor import healthy
 from gsk.core.errors import GskError
 from gsk.core.profile import Target
@@ -106,6 +109,69 @@ def doctor(
         typer.echo(f"{check.status.value:<4}  {check.name:<{width}}  {check.detail}")
     if not healthy(checks):
         raise typer.Exit(1)
+
+
+class Output(StrEnum):
+    TABLE = "table"
+    JSON = "json"
+
+
+@app.command()
+def audit(
+    name: Annotated[str, typer.Argument(help="Profile name.")],
+    since: Annotated[str, typer.Option(help="How far back: 30m, 2h, 7d (30 days at most).")] = "1h",
+    project: Annotated[
+        list[str] | None,
+        typer.Option(help="Project to read (default: the service account's project). Repeatable."),
+    ] = None,
+    limit: Annotated[int, typer.Option(min=1, max=5000, help="Newest entries to read, per project.")] = 200,
+    output: Annotated[Output, typer.Option("--format", case_sensitive=False)] = Output.TABLE,
+) -> None:
+    """Show what the profile's service account did on Google Cloud, from the Cloud Audit Logs."""
+    report = services().audit(name, parse_window(since), tuple(project or ()), limit)
+    if output is Output.JSON:
+        typer.echo(json.dumps(_report_json(report), indent=2))
+    else:
+        _render_table(report)
+
+
+def _render_table(report: AuditReport) -> None:
+    window = f"{report.since:%Y-%m-%d %H:%M} → {report.until:%Y-%m-%d %H:%M} UTC"
+    typer.echo(
+        f"{report.service_account} on {', '.join(report.projects)}, {window}: "
+        f"{report.calls} calls, {report.refused} refused",
+        err=True,
+    )
+    for event in report.events:
+        service = event.service.removesuffix(".googleapis.com")
+        when = f"{event.timestamp:%Y-%m-%d %H:%M:%S}"
+        outcome = f"{event.outcome} x{event.count}" if event.count > 1 else event.outcome
+        typer.echo(f"{when}  {outcome:<10}  {service:<10}  {event.method}  {event.resource}")
+    if report.truncated:
+        typer.echo("only the newest entries are shown: narrow --since or raise --limit", err=True)
+
+
+def _report_json(report: AuditReport) -> dict[str, object]:
+    return {
+        "service_account": report.service_account,
+        "projects": list(report.projects),
+        "since": report.since.isoformat(),
+        "until": report.until.isoformat(),
+        "truncated": report.truncated,
+        "events": [
+            {
+                "timestamp": event.timestamp.isoformat(),
+                "project": event.project,
+                "service": event.service,
+                "method": event.method,
+                "resource": event.resource,
+                "outcome": event.outcome,
+                "count": event.count,
+                "status": event.status_message,
+            }
+            for event in report.events
+        ],
+    }
 
 
 def run() -> None:

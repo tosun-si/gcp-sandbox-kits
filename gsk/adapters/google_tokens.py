@@ -11,6 +11,7 @@ from gsk.core.profile import Profile, boundary_condition
 
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 _LIFETIME_S = 3600
+_REAUTH = "the host credentials need a new sign-in: run `gcloud auth application-default login`"
 
 
 class GoogleTokenMinter:
@@ -30,6 +31,8 @@ class GoogleTokenMinter:
         try:
             credentials.refresh(Request())
         except RefreshError as exc:
+            if "reauth" in str(exc).lower():
+                raise CredentialsError(_REAUTH) from exc
             raise CredentialsError(
                 f"cannot mint a token for {service_account}: the host account needs "
                 f"roles/iam.serviceAccountTokenCreator on it ({exc})"
@@ -38,11 +41,15 @@ class GoogleTokenMinter:
 
     def check_host_credentials(self) -> None:
         try:
-            default(scopes=_SCOPES)
+            source, _ = default(scopes=_SCOPES)
         except DefaultCredentialsError as exc:
             raise CredentialsError(
                 "no Application Default Credentials on the host: run `gcloud auth application-default login`"
             ) from exc
+        try:
+            source.refresh(Request())  # an expired sign-in only shows on refresh
+        except RefreshError as exc:
+            raise CredentialsError(_REAUTH) from exc
 
     def service_account_token(self, service_account: str) -> str:
         return self._refresh(self._impersonated(service_account), service_account)

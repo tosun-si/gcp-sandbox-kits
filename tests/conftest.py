@@ -1,7 +1,8 @@
 """In-memory fakes of the ports, matching the Protocols structurally."""
 
+from gsk.core.audit import AuditEvent
 from gsk.core.binding import SecretBinding
-from gsk.core.errors import CredentialsError, ProfileNotFoundError
+from gsk.core.errors import AuditUnavailableError, CredentialsError, ProfileNotFoundError
 from gsk.core.profile import Profile
 
 SA = "gsk-test@my-project.iam.gserviceaccount.com"
@@ -67,3 +68,19 @@ class FakeSbxHost:
 
     def secret_names(self) -> frozenset[str]:
         return self._secrets
+
+
+class FakeAuditLog:
+    def __init__(
+        self, events: dict[str, tuple[AuditEvent, ...]] | None = None, unreadable: frozenset[str] = frozenset()
+    ) -> None:
+        self._events = events or {}
+        self._unreadable = unreadable
+        self.queries: list[str] = []
+
+    def events(self, project: str, query: str, limit: int) -> tuple[tuple[AuditEvent, ...], bool]:
+        if project in self._unreadable:
+            raise AuditUnavailableError(f"cannot read the audit logs of {project}")
+        self.queries.append(query)
+        found = self._events.get(project, ())
+        return found[:limit], len(found) > limit

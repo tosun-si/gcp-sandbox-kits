@@ -39,7 +39,8 @@ uv tool install gcp-sandbox-kits
 ### Google Cloud setup
 
 [`examples/terraform`](examples/terraform) creates the least-privilege side: a service account, a dataset it
-reads, a scratch dataset whose tables expire, a bucket, and the token creator role for you (Terraform >= 1.9):
+reads, a scratch dataset whose tables expire, a bucket, and for you the token creator role and the private log
+viewer role that `gsk audit` needs (Terraform >= 1.9):
 
 ```bash
 cd examples/terraform && cp terraform.tfvars.example terraform.tfvars
@@ -50,6 +51,8 @@ terraform init && terraform apply
 ```
 
 The `gsk_profile_add` output is the command that creates the matching `gsk` profile.
+Set `gcs_data_access_logs = true` to also log the agent's object reads and writes: BigQuery logs its Data Access
+by default, Cloud Storage does not. It replaces the project's audit config of `storage.googleapis.com`.
 
 ### Usage
 
@@ -86,6 +89,13 @@ sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.3.0 \
 ```
 
 From a clone, `--kit ./kits/gcp-auth --kit ./kits/bigquery` runs the kits of the working tree.
+
+See what the agent did, from the Cloud Audit Logs of the service account's project (`--project` for others). Calls
+refused by IAM show as `denied`; `--format json` for a script:
+
+```bash
+gsk audit dev --since 2h
+```
 
 | Kit | Gives the sandbox |
 |-----|-------------------|

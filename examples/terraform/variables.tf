@@ -30,3 +30,9 @@ variable "scratch_table_expiration_days" {
   type        = number
   default     = 7
 }
+
+variable "gcs_data_access_logs" {
+  description = "Turn on the Cloud Storage Data Access audit logs of the project, so that gsk audit shows object reads and writes. Replaces the project's existing audit config for storage.googleapis.com."
+  type        = bool
+  default     = false
+}

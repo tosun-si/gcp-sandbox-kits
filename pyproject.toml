@@ -53,5 +53,5 @@ module = ["google.*"]
 ignore_missing_imports = true
 
 [[tool.mypy.overrides]]
-module = ["gsk.adapters.google_tokens"]
+module = ["gsk.adapters.google_tokens", "gsk.adapters.google_audit"]
 disallow_untyped_calls = false
