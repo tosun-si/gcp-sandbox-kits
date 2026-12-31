@@ -2,6 +2,7 @@
 
 from typing import Protocol
 
+from gsk.core.audit import AuditEvent
 from gsk.core.binding import SecretBinding
 from gsk.core.profile import Profile
 
@@ -57,4 +58,15 @@ class SbxHost(Protocol):
 
     def secret_names(self) -> frozenset[str]:
         """The names of the stored secrets, never their values. Raises SbxError."""
+        ...
+
+
+class AuditLog(Protocol):
+    """The Cloud Audit Logs of a project. Read-only."""
+
+    def events(self, project: str, query: str, limit: int) -> tuple[tuple[AuditEvent, ...], bool]:
+        """The newest `limit` entries matching the Logging query, and whether more were left out.
+
+        Raises AuditUnavailableError when the project's logs cannot be read.
+        """
         ...

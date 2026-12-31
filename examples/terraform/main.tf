@@ -7,7 +7,7 @@ locals {
 }
 
 resource "google_project_service" "apis" {
-  for_each = toset(["bigquery.googleapis.com", "iamcredentials.googleapis.com", "storage.googleapis.com", "sts.googleapis.com"])
+  for_each = toset(["bigquery.googleapis.com", "iamcredentials.googleapis.com", "logging.googleapis.com", "storage.googleapis.com", "sts.googleapis.com"])
 
   service            = each.value
   disable_on_destroy = false
@@ -76,4 +76,27 @@ resource "google_storage_bucket_iam_member" "sandbox_object_admin" {
   bucket = google_storage_bucket.sandbox.name
   role   = "roles/storage.objectAdmin"
   member = local.sa_member
+}
+
+# `gsk audit` reads what the agent did from the Cloud Audit Logs; the Data Access logs are private logs.
+resource "google_project_iam_member" "developer_private_log_viewer" {
+  project = var.project_id
+  role    = "roles/logging.privateLogViewer"
+  member  = var.developer
+}
+
+# BigQuery writes its Data Access logs by default, Cloud Storage does not. This config is authoritative for
+# storage.googleapis.com on the whole project, so it is off unless asked for.
+resource "google_project_iam_audit_config" "storage_data_access" {
+  count = var.gcs_data_access_logs ? 1 : 0
+
+  project = var.project_id
+  service = "storage.googleapis.com"
+
+  audit_log_config {
+    log_type = "DATA_READ"
+  }
+  audit_log_config {
+    log_type = "DATA_WRITE"
+  }
 }
