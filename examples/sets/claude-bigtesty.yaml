@@ -1,0 +1,31 @@
+# syntax=docker/sandbox-kit:3.0.0-m.14@sha256:fcd2684c83ae7b17dd4b757d8ff1ab207908453cd457e013c21cc574fd6e20cd
+# yaml-language-server: $schema=https://raw.githubusercontent.com/docker/sandbox-kit-spec/main/schema/kit.schema.json
+#
+# Claude Code that writes and fixes BigTesty tests, in one reference: the Claude Code workload, gcp-auth, the bigquery
+# CLI and bigtesty-tools. An example of composition, not a product: build and push it under your own namespace.
+schemaVersion: "3"
+displayName: Claude Code for BigTesty
+author: Mazlum Tosun
+description: Claude Code with Google Cloud auth through gsk, bq and gcloud, and the BigTesty CLI and skills.
+sourceUrl: https://github.com/tosun-si/gcp-sandbox-kits
+licenses: ["Apache-2.0"]
+version: 0.5.0
+kind: set
+
+args:
+  project:
+    required: true
+    pattern: '^[a-z0-9-]+$'
+    description: Google Cloud project of the service account and of the ephemeral datasets
+  location:
+    default: EU
+    pattern: '^[A-Za-z0-9-]+$'
+    description: BigQuery location of the ephemeral datasets
+
+kits:
+  - ref: docker.io/sbx/claude:2.1.358
+  - ref: docker.io/groupbees/sbx-kit-gcp-auth:0.5.0
+    args: {project: "${{ kit.args.project }}"}
+  - ref: docker.io/groupbees/sbx-kit-bigquery:0.5.0
+  - ref: docker.io/groupbees/sbx-kit-bigtesty-tools:0.5.0
+    args: {location: "${{ kit.args.location }}"}

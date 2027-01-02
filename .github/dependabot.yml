@@ -14,10 +14,20 @@ updates:
     directories:
       - /kits/gcp-auth
       - /kits/bigquery
+      - /kits/bigtesty-tools
     schedule:
       interval: weekly
     groups:
       base-images:
+        patterns: ["*"]
+
+  # bigtesty and its dependencies, pinned with their hashes in the bigtesty-tools kit.
+  - package-ecosystem: pip
+    directory: /kits/bigtesty-tools
+    schedule:
+      interval: weekly
+    groups:
+      bigtesty:
         patterns: ["*"]
 
   - package-ecosystem: uv

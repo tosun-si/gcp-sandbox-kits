@@ -36,3 +36,9 @@ variable "gcs_data_access_logs" {
   type        = bool
   default     = false
 }
+
+variable "bigtesty" {
+  description = "Create the service account of the bigtesty-tools kit, which creates and deletes the ephemeral datasets of the tests."
+  type        = bool
+  default     = false
+}
