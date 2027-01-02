@@ -60,7 +60,7 @@ def profile_add(
         list[str] | None,
         typer.Option(
             "--gcs-boundary",
-            help="Limit the storage token: gs://<bucket>[/<prefix>]:roles/storage.<role>. Repeatable.",
+            help="Limit the storage token: gs://<bucket>\\[/<prefix>]:roles/storage.<role>. Repeatable.",
         ),
     ] = None,
 ) -> None:
