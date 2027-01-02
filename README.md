@@ -1,6 +1,6 @@
 # gcp-sandbox-kits
 
-[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/releases) [![gcp-auth kit](https://img.shields.io/docker/v/groupbees/sbx-kit-gcp-auth?sort=semver&label=gcp-auth%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-gcp-auth) [![bigquery kit](https://img.shields.io/docker/v/groupbees/sbx-kit-bigquery?sort=semver&label=bigquery%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-bigquery) [![PyPI](https://img.shields.io/pypi/v/gcp-sandbox-kits?label=gsk%20on%20PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/gcp-sandbox-kits/) [![license](https://img.shields.io/github/license/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/blob/main/LICENSE)
+[![ci](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/tosun-si/gcp-sandbox-kits/actions/workflows/ci.yml) [![release](https://img.shields.io/github/v/release/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/releases) [![gcp-auth kit](https://img.shields.io/docker/v/groupbees/sbx-kit-gcp-auth?sort=semver&label=gcp-auth%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-gcp-auth) [![bigquery kit](https://img.shields.io/docker/v/groupbees/sbx-kit-bigquery?sort=semver&label=bigquery%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-bigquery) [![bigtesty-tools kit](https://img.shields.io/docker/v/groupbees/sbx-kit-bigtesty-tools?sort=semver&label=bigtesty-tools%20kit&logo=docker)](https://hub.docker.com/r/groupbees/sbx-kit-bigtesty-tools) [![PyPI](https://img.shields.io/pypi/v/gcp-sandbox-kits?label=gsk%20on%20PyPI&logo=pypi&logoColor=white)](https://pypi.org/project/gcp-sandbox-kits/) [![license](https://img.shields.io/github/license/tosun-si/gcp-sandbox-kits)](https://github.com/tosun-si/gcp-sandbox-kits/blob/main/LICENSE)
 
 Docker Sandbox Kits and a host-side token helper to let a coding agent work on BigQuery and Cloud Storage from a Docker Sandbox, without a long-lived Google Cloud credential in the microVM.
 
@@ -10,6 +10,8 @@ A coding agent running on a laptop uses the developer's Application Default Cred
 
 - `gcp-auth`: a mixin kit that gives the agent a dedicated service account's identity, through tokens minted on the host by the `gsk` helper and refreshed by sbx, downscoped with Credential Access Boundaries for Cloud Storage;
 - `bigquery`: a mixin kit with the BigQuery CLI and its network policy.
+- `bigtesty-tools`: a mixin kit with the [BigTesty](https://github.com/tosun-si/bigtesty) CLI and its Agent Skills, for an
+  agent that writes and fixes BigQuery tests, BigTesty checking them on the real BigQuery.
 
 It does not install the Google Cloud CLIs as its main value (community kits already do): its value is the authentication and the least-privilege access.
 
@@ -87,8 +89,8 @@ Run an agent with the published kits. `sbx` asks once to approve the `gcp` and `
 `gcp-auth` kit:
 
 ```bash
-sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.4.0 \
-  --kit docker.io/groupbees/sbx-kit-bigquery:0.4.0 --kit-arg project=my-project .
+sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.5.0 \
+  --kit docker.io/groupbees/sbx-kit-bigquery:0.5.0 --kit-arg project=my-project .
 ```
 
 From a clone, `--kit ./kits/gcp-auth --kit ./kits/bigquery` runs the kits of the working tree.
@@ -110,8 +112,8 @@ An agent that writes and fixes BigTesty tests, on [`examples/bigtesty`](examples
 profile bound (`gsk bind <name>-bt`):
 
 ```bash
-sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.4.0 --kit docker.io/groupbees/sbx-kit-bigquery:0.4.0 \
-  --kit docker.io/groupbees/sbx-kit-bigtesty-tools:0.4.0 --kit-arg project=my-project --kit-arg location=EU examples/bigtesty
+sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.5.0 --kit docker.io/groupbees/sbx-kit-bigquery:0.5.0 \
+  --kit docker.io/groupbees/sbx-kit-bigtesty-tools:0.5.0 --kit-arg project=my-project --kit-arg location=EU examples/bigtesty
 ```
 
 [`examples/sets/claude-bigtesty.yaml`](examples/sets/claude-bigtesty.yaml) composes the same kits into one reference,

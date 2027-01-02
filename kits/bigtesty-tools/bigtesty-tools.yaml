@@ -12,7 +12,7 @@ description: >-
   The BigTesty CLI (BigQuery integration tests), pinned, with its Agent Skills for the agent of the sandbox. No credential: compose with the gcp-auth kit.
 sourceUrl: https://github.com/tosun-si/gcp-sandbox-kits
 licenses: ["Apache-2.0"]
-version: 0.4.0
+version: 0.5.0
 kind: mixin
 
 args:
