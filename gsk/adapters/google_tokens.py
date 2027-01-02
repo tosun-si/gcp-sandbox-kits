@@ -1,5 +1,7 @@
 """Tokens minted with google-auth: impersonation from the host ADC, then Credential Access Boundaries for GCS."""
 
+import json
+import re
 from typing import Any
 
 from google.auth import default, downscoped, impersonated_credentials
@@ -12,6 +14,21 @@ from gsk.core.profile import Profile, boundary_condition
 _SCOPES = ["https://www.googleapis.com/auth/cloud-platform"]
 _LIFETIME_S = 3600
 _REAUTH = "the host credentials need a new sign-in: run `gcloud auth application-default login`"
+
+
+_TROUBLESHOOTER = re.compile(r"\s*Remediate access with this Troubleshooter URL.*$", re.DOTALL)
+
+
+def google_error_message(exc: Exception) -> str:
+    """The message of the Google error in a RefreshError, one line, without the JSON around it."""
+    for arg in exc.args:
+        try:
+            error = json.loads(arg)["error"] if isinstance(arg, str) else None
+        except (ValueError, KeyError, TypeError):
+            continue
+        if isinstance(error, dict) and error.get("message"):
+            return _TROUBLESHOOTER.sub("", str(error["message"])).strip()
+    return " ".join(str(arg) for arg in exc.args)
 
 
 class GoogleTokenMinter:
@@ -34,8 +51,8 @@ class GoogleTokenMinter:
             if "reauth" in str(exc).lower():
                 raise CredentialsError(_REAUTH) from exc
             raise CredentialsError(
-                f"cannot mint a token for {service_account}: the host account needs "
-                f"roles/iam.serviceAccountTokenCreator on it ({exc})"
+                f"cannot mint a token for {service_account}: {google_error_message(exc)}. The host account needs "
+                "roles/iam.serviceAccountTokenCreator on it; a new grant can take a few minutes to apply"
             ) from exc
         return str(credentials.token)
 
