@@ -113,7 +113,7 @@ docker-bake.hcl
 
 ## Phase 2 — BigTesty pour un agent
 
-> **Statut (2027-01-02)** : kit `bigtesty-tools`, `examples/bigtesty` et le set `claude-bigtesty` en PR. Écarts : les skills sont embarqués dans l'image et déclarés avec `agent-skill@1` (sbx les expose dans les dossiers de skills de l'agent ; une copie au démarrage échoue sur le workload Claude, dont sbx gère `~/.claude/skills`). `bigtesty gc` sautait mal les datasets qu'il n'a pas le droit de supprimer : corrigé dans tosun-si/bigtesty#101. Reste à faire : la démo avec Claude Code et le test du garde-fou.
+> **Statut (2027-01-02)** : kit `bigtesty-tools`, `examples/bigtesty` et le set `claude-bigtesty` en PR. Écarts : les skills sont embarqués dans l'image et déclarés avec `agent-skill@1` (sbx les expose dans les dossiers de skills de l'agent ; une copie au démarrage échoue sur le workload Claude, dont sbx gère `~/.claude/skills`). `bigtesty gc` sautait mal les datasets qu'il n'a pas le droit de supprimer : corrigé dans tosun-si/bigtesty#101. Démo et garde-fou passés le 2027-01-02 avec Claude Code dans la sandbox : l'agent a écrit un scénario vert du premier coup ; face au filtre des annulées retiré du SQL, il a corrigé le SQL sans toucher aux attendus ni lancer `--update`. Aucun `ya29.` dans la microVM, et `bigtesty gc` ne trouve aucun dataset laissé par l'agent.
 
 On ne fait **pas de workload BigTesty sans agent**. En CI, l'image `groupbees/bigtesty` et un runner authentifié par WIF font déjà le travail : le code exécuté est le nôtre et le token est court. Une sandbox n'apporterait rien.
 
