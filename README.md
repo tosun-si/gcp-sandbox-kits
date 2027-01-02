@@ -13,8 +13,9 @@ A coding agent running on a laptop uses the developer's Application Default Cred
 
 It does not install the Google Cloud CLIs as its main value (community kits already do): its value is the authentication and the least-privilege access.
 
-**Status: early.** The kits are published on Docker Hub and signed with cosign, `gsk` on PyPI. The plan is in
-[docs/brief.md](docs/brief.md) and the spike results in [docs/spike.md](docs/spike.md).
+**Status: early.** The kits are published on Docker Hub and signed with cosign, `gsk` on PyPI. How it works and why
+is in [ARCHITECTURE.md](ARCHITECTURE.md); the plan is in [docs/brief.md](docs/brief.md) and the spike results in
+[docs/spike.md](docs/spike.md).
 
 ## Getting started
 
