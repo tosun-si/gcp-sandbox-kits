@@ -71,7 +71,7 @@ Décision : si 1 et 2 passent, on part sur l'option A. Sinon, option B, ou optio
 
 ## Phase 1 — MVP
 
-> **Statut (2027-01-02)** : livrée en 0.1.0, complétée jusqu'en 0.4.0 (`gsk doctor`, `gsk audit`). Écarts avec le plan ci-dessous : `kit-tck` n'existe pas ; la CI valide les manifestes contre le schéma JSON de la Kit spec et builde les kits avec le frontend, et `spec-watch` refait les deux chaque semaine avec la dernière version. Pas de set `claude-bigquery` : `sbx run claude --kit … --kit …` suffit. Les kits sont publiés sur Docker Hub (`groupbees`), pas sur Artifact Registry. Session de plus de 70 min : testée le 2027-01-02.
+> **Statut (2027-01-02)** : livrée en 0.1.0, complétée jusqu'en 0.4.0 (`gsk doctor`, `gsk audit`). Écarts avec le plan ci-dessous : `kit-tck` n'existe pas ; la CI valide les manifestes contre le schéma JSON de la Kit spec et builde les kits avec le frontend, et `spec-watch` refait les deux chaque semaine avec la dernière version. Pas de set `claude-bigquery` : `sbx run claude --kit … --kit …` suffit. Les kits sont publiés sur Docker Hub (`groupbees`), pas sur Artifact Registry. Session longue testée le 2027-01-02 : BigQuery (lib et `bq`) et Cloud Storage appelés toutes les 5 min pendant 101 min d'horloge, tous OK, y compris après l'expiration du premier token (refresh à 45 min).
 
 ### Livrables
 
