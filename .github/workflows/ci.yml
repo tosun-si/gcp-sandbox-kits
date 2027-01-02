@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
       - name: Validate the kit manifests against the Kit spec schema
-        run: uvx check-jsonschema@0.33.0 --schemafile "$KIT_SCHEMA" kits/*/*.yaml
+        run: uvx check-jsonschema@0.33.0 --schemafile "$KIT_SCHEMA" kits/*/*.yaml examples/sets/*.yaml
       - uses: docker/setup-qemu-action@99012661954931238ded8c8b007157a8430204e1 # v4.4.0
       - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
       - name: Build the kits for amd64 and arm64

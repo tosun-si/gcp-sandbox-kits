@@ -100,3 +100,29 @@ resource "google_project_iam_audit_config" "storage_data_access" {
     log_type = "DATA_WRITE"
   }
 }
+
+# BigTesty (bigtesty-tools kit): a service account of its own, which creates the ephemeral datasets of the tests and,
+# as their creator, owns and deletes them. roles/bigquery.user reads no table it did not create.
+resource "google_service_account" "bigtesty" {
+  count = var.bigtesty ? 1 : 0
+
+  account_id   = "${var.name}-bt"
+  display_name = "Docker Sandbox agent for BigTesty"
+  description  = "Identity of the coding agents running BigTesty in Docker Sandboxes; tokens minted by gsk on the host."
+}
+
+resource "google_service_account_iam_member" "bigtesty_developer_token_creator" {
+  count = var.bigtesty ? 1 : 0
+
+  service_account_id = google_service_account.bigtesty[0].name
+  role               = "roles/iam.serviceAccountTokenCreator"
+  member             = var.developer
+}
+
+resource "google_project_iam_member" "bigtesty_bigquery_user" {
+  count = var.bigtesty ? 1 : 0
+
+  project = var.project_id
+  role    = "roles/bigquery.user"
+  member  = "serviceAccount:${google_service_account.bigtesty[0].email}"
+}

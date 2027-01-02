@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/tosun-si/bigtesty/main/schemas/bigtesty-test.schema.json
+
+description: Revenue per day of the shop orders
+
+scenarios:
+  - name: revenue_per_day
+    description: One line per day, with the number of orders and their total
+    given:
+      - table: shop.orders
+        rows:
+          - { order_id: o1, customer_id: c1, amount_cents: 1200, status: paid, created_at: "2026-12-01 09:00:00" }
+          - { order_id: o2, customer_id: c2, amount_cents: 800, status: paid, created_at: "2026-12-01 18:30:00" }
+          - { order_id: o3, customer_id: c1, amount_cents: 500, status: shipped, created_at: "2026-12-02 10:00:00" }
+    then:
+      - query_file: ../../sql/daily_revenue.sql
+        expected:
+          - { day: "2026-12-01", orders: 2, revenue_cents: 2000 }
+          - { day: "2026-12-02", orders: 1, revenue_cents: 500 }
+
+  - name: cancelled_orders_are_excluded
+    description: A cancelled order counts neither in the orders nor in the revenue
+    given:
+      - table: shop.orders
+        rows:
+          - { order_id: o1, customer_id: c1, amount_cents: 1200, status: paid, created_at: "2026-12-01 09:00:00" }
+          - { order_id: o2, customer_id: c2, amount_cents: 9900, status: cancelled, created_at: "2026-12-01 11:00:00" }
+    then:
+      - query_file: ../../sql/daily_revenue.sql
+        expected:
+          - { day: "2026-12-01", orders: 1, revenue_cents: 1200 }

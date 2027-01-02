@@ -16,7 +16,7 @@ variable "CACHE_REPO" {
 }
 
 group "default" {
-  targets = ["gcp-auth", "bigquery"]
+  targets = ["gcp-auth", "bigquery", "bigtesty-tools"]
 }
 
 target "_kit" {
@@ -40,4 +40,13 @@ target "bigquery" {
   tags       = ["${REGISTRY}/sbx-kit-bigquery:${VERSION}"]
   cache-from = CACHE_REPO == "" ? [] : ["type=registry,ref=${CACHE_REPO}/sbx-kit-bigquery:buildcache,ignore-error=true"]
   cache-to   = CACHE_REPO == "" ? [] : ["type=registry,ref=${CACHE_REPO}/sbx-kit-bigquery:buildcache,mode=max"]
+}
+
+target "bigtesty-tools" {
+  inherits   = ["_kit"]
+  context    = "kits/bigtesty-tools"
+  dockerfile = "bigtesty-tools.yaml"
+  tags       = ["${REGISTRY}/sbx-kit-bigtesty-tools:${VERSION}"]
+  cache-from = CACHE_REPO == "" ? [] : ["type=registry,ref=${CACHE_REPO}/sbx-kit-bigtesty-tools:buildcache,ignore-error=true"]
+  cache-to   = CACHE_REPO == "" ? [] : ["type=registry,ref=${CACHE_REPO}/sbx-kit-bigtesty-tools:buildcache,mode=max"]
 }

@@ -71,6 +71,8 @@ Décision : si 1 et 2 passent, on part sur l'option A. Sinon, option B, ou optio
 
 ## Phase 1 — MVP
 
+> **Statut (2027-01-02)** : livrée en 0.1.0, complétée jusqu'en 0.4.0 (`gsk doctor`, `gsk audit`). Écarts avec le plan ci-dessous : `kit-tck` n'existe pas ; la CI valide les manifestes contre le schéma JSON de la Kit spec et builde les kits avec le frontend, et `spec-watch` refait les deux chaque semaine avec la dernière version. Pas de set `claude-bigquery` : `sbx run claude --kit … --kit …` suffit. Les kits sont publiés sur Docker Hub (`groupbees`), pas sur Artifact Registry. Session de plus de 70 min : testée le 2027-01-02.
+
 ### Livrables
 
 ```
@@ -110,6 +112,8 @@ docker-bake.hcl
 - README : du `terraform apply` de l'exemple à une première requête de Claude Code, en moins de 10 commandes.
 
 ## Phase 2 — BigTesty pour un agent
+
+> **Statut (2027-01-02)** : kit `bigtesty-tools`, `examples/bigtesty` et le set `claude-bigtesty` en PR. Écarts : les skills sont embarqués dans l'image et déclarés avec `agent-skill@1` (sbx les expose dans les dossiers de skills de l'agent ; une copie au démarrage échoue sur le workload Claude, dont sbx gère `~/.claude/skills`). `bigtesty gc` sautait mal les datasets qu'il n'a pas le droit de supprimer : corrigé dans tosun-si/bigtesty#101. Démo et garde-fou passés le 2027-01-02 avec Claude Code dans la sandbox : l'agent a écrit un scénario vert du premier coup ; face au filtre des annulées retiré du SQL, il a corrigé le SQL sans toucher aux attendus ni lancer `--update`. Aucun `ya29.` dans la microVM, et `bigtesty gc` ne trouve aucun dataset laissé par l'agent.
 
 On ne fait **pas de workload BigTesty sans agent**. En CI, l'image `groupbees/bigtesty` et un runner authentifié par WIF font déjà le travail : le code exécuté est le nôtre et le token est court. Une sandbox n'apporterait rien.
 

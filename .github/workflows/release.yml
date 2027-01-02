@@ -53,7 +53,7 @@ jobs:
         env:
           REGISTRY: docker.io/${{ vars.DOCKERHUB_USERNAME }}
         run: |
-          for target in gcp-auth bigquery; do
+          for target in gcp-auth bigquery bigtesty-tools; do
             digest=$(jq -r --arg t "$target" '.[$t]["containerimage.digest"]' bake-metadata.json)
             cosign sign --yes "$REGISTRY/sbx-kit-$target@$digest"
             echo "$REGISTRY/sbx-kit-$target:$VERSION@$digest" >> "$GITHUB_STEP_SUMMARY"

@@ -53,6 +53,8 @@ terraform init && terraform apply
 The `gsk_profile_add` output is the command that creates the matching `gsk` profile.
 Set `gcs_data_access_logs = true` to also log the agent's object reads and writes: BigQuery logs its Data Access
 by default, Cloud Storage does not. It replaces the project's audit config of `storage.googleapis.com`.
+Set `bigtesty = true` for the service account of the `bigtesty-tools` kit (`roles/bigquery.user`: it creates the
+ephemeral datasets of the tests and deletes them); `gsk_profile_add_bigtesty` is its profile command.
 
 ### Usage
 
@@ -101,6 +103,18 @@ gsk audit dev --since 2h
 |-----|-------------------|
 | [`gcp-auth`](kits/gcp-auth/gcp-auth.yaml) | The `gcp` and `gcp-storage` credentials, injected on `bigquery.googleapis.com` and `storage.googleapis.com`; a sentinel token file for gcloud and bq; a local metadata server for the client libraries. Argument: `project` |
 | [`bigquery`](kits/bigquery/bigquery.yaml) | `bq` and `gcloud` (Google Cloud CLI 596.0.2), defaulting to the `gcp-auth` project |
+| [`bigtesty-tools`](kits/bigtesty-tools/bigtesty-tools.yaml) | The [BigTesty](https://github.com/tosun-si/bigtesty) CLI (1.4.1), its Agent Skills, and the rule that an expected result is never rewritten to fit a wrong SQL. No credential: compose with `gcp-auth`. Arguments: `project`, `location` |
+
+An agent that writes and fixes BigTesty tests, on [`examples/bigtesty`](examples/bigtesty), with the BigTesty
+profile bound (`gsk bind <name>-bt`):
+
+```bash
+sbx run claude --kit docker.io/groupbees/sbx-kit-gcp-auth:0.4.0 --kit docker.io/groupbees/sbx-kit-bigquery:0.4.0 \
+  --kit docker.io/groupbees/sbx-kit-bigtesty-tools:0.4.0 --kit-arg project=my-project --kit-arg location=EU examples/bigtesty
+```
+
+[`examples/sets/claude-bigtesty.yaml`](examples/sets/claude-bigtesty.yaml) composes the same kits into one reference,
+to build and push under your own namespace.
 
 ### Configuration
 
@@ -144,7 +158,7 @@ A `v*` tag publishes the kits and `gsk` (`.github/workflows/release.yml`):
 | Step | Result |
 |------|--------|
 | Version check | the tag must match `version` in `pyproject.toml` and in every kit |
-| Bake, amd64 and arm64 | `docker.io/groupbees/sbx-kit-gcp-auth:<version>`, `docker.io/groupbees/sbx-kit-bigquery:<version>` |
+| Bake, amd64 and arm64 | `docker.io/groupbees/sbx-kit-{gcp-auth,bigquery,bigtesty-tools}:<version>` |
 | Signature | cosign keyless, by digest, with the GitHub OIDC identity of the workflow |
 | PyPI | `gcp-sandbox-kits` (the `gsk` command), through Trusted Publishing, with its attestations |
 | GitHub Release | the tag message, then the merged pull requests |

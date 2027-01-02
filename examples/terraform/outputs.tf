@@ -26,3 +26,8 @@ output "gsk_profile_add" {
     "--gcs-boundary 'gs://${google_storage_bucket.sandbox.name}/out/:roles/storage.objectAdmin'",
   ])
 }
+
+output "gsk_profile_add_bigtesty" {
+  description = "Command creating the gsk profile of the bigtesty-tools kit, when bigtesty is on."
+  value       = var.bigtesty ? "gsk profile add ${var.name}-bt --sa ${google_service_account.bigtesty[0].email}" : null
+}

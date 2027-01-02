@@ -1,0 +1,18 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/tosun-si/bigtesty/main/schemas/bigtesty-config.schema.json
+
+# The GCP project comes from GOOGLE_CLOUD_PROJECT (the gcp-auth kit) or BIGTESTY_PROJECT (the bigtesty-tools kit).
+location: EU
+tests: tests
+
+datasets:
+  - id: shop
+    tables:
+      - id: orders
+        schema:
+          - { name: order_id, type: STRING }
+          - { name: customer_id, type: STRING }
+          - { name: amount_cents, type: INT64 }
+          - { name: status, type: STRING }
+          - { name: created_at, type: TIMESTAMP }
+
+max_bytes_billed: 100000000
