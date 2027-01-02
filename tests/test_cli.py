@@ -115,3 +115,27 @@ def test_given_bad_audit_input_when_audit_then_domain_error(
 
     # THEN
     assert isinstance(result.exception, error)
+
+
+@pytest.mark.parametrize(
+    "command",
+    [
+        # --- Case 1: the app itself ---
+        [],
+        # --- Case 2: the profile group and its commands ---
+        ["profile"],
+        ["profile", "add"],
+        ["profile", "list"],
+        # --- Case 3: the other commands ---
+        ["token"],
+        ["bind"],
+        ["doctor"],
+        ["audit"],
+    ],
+)
+def test_given_any_command_when_help_then_rendered_without_error(command: list[str]) -> None:
+    # WHEN
+    result = runner.invoke(cli.app, [*command, "--help"])
+
+    # THEN
+    assert (result.exit_code, result.exception) == (0, None)
