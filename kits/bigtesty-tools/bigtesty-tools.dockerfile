@@ -14,9 +14,17 @@ COPY requirements.txt /tmp/requirements.txt
 RUN uv venv --python "${PYTHON_VERSION}" /opt/bigtesty/venv \
  && uv pip install --python /opt/bigtesty/venv/bin/python --require-hashes -r /tmp/requirements.txt
 
-# The final stage is the diff base: the overlay is /opt/bigtesty and its launcher.
+# The Agent Skills of this BigTesty version, renamed bigtesty-*, exposed by the agent-skill@1 entries of the kit.
+# The build fails when the list no longer matches those entries.
+ARG SKILLS="bigtesty-python-tests bigtesty-setup bigtesty-troubleshooting bigtesty-writing-tests"
+RUN cd /tmp && /opt/bigtesty/venv/bin/bigtesty skills install --target agents \
+ && mkdir -p /usr/share/bigtesty-tools && mv /tmp/.agents/skills /usr/share/bigtesty-tools/skills \
+ && test "$(ls /usr/share/bigtesty-tools/skills | xargs)" = "${SKILLS}"
+
+# The final stage is the diff base: the overlay is /opt/bigtesty, its launcher and the skills.
 FROM ${DEBIAN}
 COPY --from=install /opt/bigtesty /opt/bigtesty
+COPY --from=install /usr/share/bigtesty-tools /usr/share/bigtesty-tools
 COPY --chmod=755 <<'EOF' /usr/local/bin/bigtesty
 #!/bin/sh
 exec /opt/bigtesty/venv/bin/bigtesty "$@"
