@@ -13,7 +13,7 @@ the sandbox, every client (gcloud, bq, the Google client libraries, BigTesty) on
 flowchart LR
   subgraph host["Developer host (trusted)"]
     adc[("Application Default Credentials")]
-    gsk["gsk token <profile>"]
+    gsk["gsk token PROFILE"]
     profiles[("~/.config/gsk profiles")]
     sbx["sbx: secrets gcp, gcp-storage<br/>+ egress proxy"]
   end
@@ -75,13 +75,13 @@ sequenceDiagram
   participant sbx as sbx (host)
   participant agent as Agent (sandbox)
   participant api as Google API
-  dev->>gsk: gsk bind <profile>
+  dev->>gsk: gsk bind PROFILE
   gsk->>gsk: mint a token once, to check the profile
   gsk->>sbx: sbx secret set gcp / gcp-storage --command "gsk token ..." --refresh 45m
-  agent->>api: request with Bearer <sentinel>, through the proxy
+  agent->>api: request with Bearer sentinel, through the proxy
   sbx->>gsk: run the command (first use, then every 45 min)
   gsk-->>sbx: service account token (1 h), downscoped for gcp-storage
-  sbx->>api: same request, Bearer <real token>
+  sbx->>api: same request, Bearer real token
   api-->>agent: response
 ```
 
